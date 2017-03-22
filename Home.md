@@ -2,10 +2,10 @@
 
 generate public samples files: columns 1-5, 14-
 
-## all the info on the samples:
+### all the info on the samples:
 http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 
-## download the tarball for the public samples, unzip it (not necessary)
+### download the tarball for the public samples, unzip it (not necessary)
 `wget 'https://sharehost.hms.harvard.edu/genetics/reich_lab/sgdp/vcf_variants/vcfs.variants.public_samples.279samples.tar'`
 
 ## extract european samples
