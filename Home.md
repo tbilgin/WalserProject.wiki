@@ -24,7 +24,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `awk '!match($5, /\,/) {print}' merged_public_samples.vcf > merged_public_samples_monoallelic.vcf`
 
 ### generate the first version the endfile: columns to be used from this file: chrom, pos, id, ref, alt, sample genotypes
-`bcftools query -f '%CHROM \t %POS \t %REF \t %ALT \t GT:[ %GT] \t FL:[ %FL]\n' merged_public_samples_monoallelic.vcf`
+`bcftools query -f '%CHROM \t %POS \t %ID \t %REF \t %ALT \t GT:[ %GT] \t FL:[ %FL]\n' merged_public_samples_monoallelic.vcf > public_samples_cols_1-5_14.txt`
 
 ### generate a bed file with coordinates of interest
 `egrep -v '#' merged_public_samples.vcf | awk '{print "chr"$1"\t"$2"\t"$2+1}' > public_samples_variant_coordinates.bed`
