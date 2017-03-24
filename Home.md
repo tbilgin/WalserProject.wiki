@@ -11,13 +11,18 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 ### extract european samples
 `tar -xvf vcfs.variants.public_samples.279samples.tar LP6005442-DNA_E10.annotated.nh2.variants.vcf.gz`
 
-### filter the vcf files
-`bcftools filter -e or -i -o filtered_filename.vcf.gz -O z`
+### filter the vcf files (bcftools needed)
+`cat ../public_sample_vcfs.list | while read l; do bcftools filter -e 'QUAL<20' -e 'FL = "N"' $l -o filtered_"$l" -O z; done`
 
-`bcftools filter -e 'QUAL<20' -e 'FL = "N" LP6005441-DNA_A01.annotated.nh2.variants.vcf`
+### index the vcf files
+`cat ../public_sample_vcfs.list | while read l; do bcftools index filtered_"$l" -t; done`
 
-### merge all the vcf files (bcftools needed)
-`bcftools merge -m none *.annotated.nh2.variants.vcf.gz -o merged_public_samples.vcf`
+### merge all the vcf files 
+`bcftools merge -m all filtered*.annotated.nh2.variants.vcf.gz -o merged_public_samples.vcf`
+
+### remove the multiallelic records
+egrep -v '#' merged_test.vcf | awk '{if ($5 == '*,*') print}'
+
 
 ### generate the first version the endfile: columns to be used from this file: chrom, pos, id, ref, alt, sample genotypes
 
@@ -168,4 +173,3 @@ effect.
 
 ### convert to bedfile (use either the ucsc tool or bedops)
 ??
-
