@@ -40,7 +40,7 @@ wget 'ftp://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase1/analysis_results/supportin
 `ls human_ancestor_GRCh37_e59/*.fa | sort -V | while read file; do cat $file; done > human_ancestor_1000G.fa`
 
 ### get the alleles for the given coordinates
-`bedtools getfasta -fi human_ancestor_1000G.fa -bed public_samples_variant_coordinates.bed -fo ancestor_alleles.fa`
+`bedtools getfasta -fi human_ancestor_1000G.fa -bed public_samples_variant_coordinates.bed -tab -fo ancestor_alleles.fa`
 
 ### for me to do a sanity check, run both:
 `head -200 test3.fa | egrep -v '>' | tr -d '\n' `
