@@ -21,13 +21,13 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `bcftools merge -m all filtered*.annotated.nh2.variants.vcf.gz -o merged_public_samples.vcf`
 
 ### remove the multiallelic records
-`awk '!match(, /\,/) {print}' merged_public_samples.vcf > merged_public_samples_monoallelic.vcf`
+`awk '!match($5, /\,/) {print}' merged_public_samples.vcf > merged_public_samples_monoallelic.vcf`
 
 ### generate the first version the endfile: columns to be used from this file: chrom, pos, id, ref, alt, sample genotypes
 
 
 ### generate a bed file with coordinates of interest
-`egrep -v '#' merged_public_samples.vcf | awk '{print "chr""\t""\t"+1}' > public_samples_variant_coordinates.bed`
+`egrep -v '#' merged_public_samples.vcf | awk '{print "chr"$1"\t"$2"\t"$2+1}' > public_samples_variant_coordinates.bed`
 
 # generate ancestor column 6
 
