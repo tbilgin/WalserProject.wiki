@@ -21,8 +21,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `bcftools merge -m all filtered*.annotated.nh2.variants.vcf.gz -o merged_public_samples.vcf`
 
 ### remove the multiallelic records
-egrep -v '#' merged_test.vcf | awk '{if ($5 == '*,*') print}'
-
+`awk '!match(, /\,/) {print}' merged_public_samples.vcf > merged_public_samples_monoallelic.vcf`
 
 ### generate the first version the endfile: columns to be used from this file: chrom, pos, id, ref, alt, sample genotypes
 
