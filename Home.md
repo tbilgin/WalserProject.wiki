@@ -32,7 +32,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 # generate ancestor column 6
 
 ### download the 1000 Genome ancestral files 
-wget 'ftp://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase1/analysis_results/supporting/ancestral_alignments//human_ancestor_GRCh37_e59.tar.bz2'
+`wget 'ftp://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase1/analysis_results/supporting/ancestral_alignments//human_ancestor_GRCh37_e59.tar.bz2'`
 
 `tar -xvjf human_ancestor_GRCh37_e59.tar.bz2`
 
@@ -88,14 +88,6 @@ wget 'ftp://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase1/analysis_results/supportin
 
 
 # generate gerp column 9
-
-### download gerp scores
-`wget 'http://mendel.stanford.edu/SidowLab/downloads/gerp/hg19.GERP_elements.tar.gz'`
-
-`mkdir gerp_scores; tar -xvf hg19.GERP_elements.tar gerp_scores/`
-
-### make them into bedfiles
-`ls *elems.txt | sort -V | while read file; do name=$(echo $file | cut -d _ -f 2); cat $file | while read line; do echo $name $line | tr ' ' '\t'; done; done > ../gerp_scores.bed`
 
 ### download the gerp file
 `wget 'ftp://hgdownload.soe.ucsc.edu/gbdb/hg19/bbi/All_hg19_RS.bw'`
