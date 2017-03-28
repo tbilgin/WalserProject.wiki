@@ -54,7 +54,7 @@ wget 'ftp://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase1/analysis_results/supportin
 # generate chimp column 7
 
 ### download chain file of panTro to hg19 
-wget 'ftp://hgdownload.soe.ucsc.edu/goldenPath//hg19/liftOver/hg19ToPanTro4.over.chain.gz'
+`wget 'ftp://hgdownload.soe.ucsc.edu/goldenPath//hg19/liftOver/hg19ToPanTro4.over.chain.gz'`
 
 ### use liftover tool (http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/liftOver) to find corresponding coordinates 
 `./liftOver public_samples_variant_coordinates.bed hg19ToPanTro4.over.chain.gz human2chimp_lifted.bed human2chimp_unlifted.bed`
@@ -63,7 +63,7 @@ wget 'ftp://hgdownload.soe.ucsc.edu/goldenPath//hg19/liftOver/hg19ToPanTro4.over
 `wget 'http://hgdownload.soe.ucsc.edu/goldenPath/panTro4/bigZips/panTro4.fa.gz'`
 
 ### generate the aligned liftover file:
-`grep -v -F -f unlifted.bed public_samples_variant_coordinates.bed > lifted_coordinates.bed`
+`grep -v -F -f human2chimp_unlifted.bed public_samples_variant_coordinates.bed > lifted_coordinates.bed`
 
 ### using the ref genome and bedtools get the alleles for the given coordinates
 `bedtools getfasta -fi panTro4.fa -bed human2chimp_lifted.bed -fo chimp_alleles.fa`
