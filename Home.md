@@ -73,7 +73,7 @@ wget 'ftp://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase1/analysis_results/supportin
 `paste lifted_coordinates.bed chimp_alleles.txt > chimp_alleles_on_human.bed`
 
 ### generate the chimp column of the file: locate unlifted alleles first
-`cat public_samples_variant_coordinates.bed | while read l; do chimp=$(egrep "$l" chimp_alleles_on_human.bed | awk '{print }'); echo -e $l'\t'$chimp; done`
+`cat ../public_samples/public_samples_variant_coordinates.bed | while read l; do chimp=$(egrep "$l" chimp_alleles_on_human.bed | awk '{print $4}'); echo $l $chimp | tr ' ' '\t'; done > chimp_alleles.bed`
 
 
 # generate annot column 8
