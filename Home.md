@@ -82,7 +82,7 @@ wget 'ftp://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase1/analysis_results/supportin
 `wget 'https://github.com/Ensembl/ensembl-tools/archive/release/87.zip'`
 
 ### generate vep files with most severe
-`perl variant_effect_predictor.pl --input_file ../../../merged_public_samples.vcf -o public_samples_vep_most_severe.txt --cache --port 3337 --stats_text --variant_class --most_severe`
+`perl variant_effect_predictor.pl --input_file ../../../public_samples/merged_public_samples_monoallelic.vcf -o public_samples_vep_most_severe.txt --cache --port 3337 --stats_text --variant_class --most_severe`
 
 ### generate the annot column of the file
 
