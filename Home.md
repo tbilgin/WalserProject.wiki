@@ -103,7 +103,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `export PATH="$PATH:/usr/local/bin/bcftools:/usr/local/bin/bigWigToWig"`
 
 ### generate the scores:
-`perl variant_effect_predictor.pl -cache --port 3337 -i merged_public_samples.vcf -o public_samples_gerp.txt -custom All_hg19_RS.bw,GERP,bigwig`
+`perl variant_effect_predictor.pl -cache --port 3337 -i mpublic_samples/merged_public_samples_monoallelic.vcf -o public_samples_gerp.txt -custom All_hg19_RS.bw,GERP,bigwig`
 
 ### use bedtools intersect to extract scores of the coordinates
 
@@ -138,9 +138,9 @@ human polymorphism with no reported association with a disease of other
 effect. 
 
 ### use vep to compute polyphen scores:
-`perl variant_effect_predictor.pl --input_file ../../../merged_public_samples.vcf -o public_samples_vep_w_polyphen.txt --cache --port 3337 --stats_text --variant_class --polyphen b`
+`perl variant_effect_predictor.pl --input_file ../../../public_samples/merged_public_samples_monoallelic.vcf -o public_samples_vep_w_polyphen.txt --cache --port 3337 --stats_text --variant_class --polyphen b`
 
-`perl variant_effect_predictor.pl --input_file ../../../merged_public_samples.vcf -o public_samples_vep_w_polyphen.txt --cache --port 3337 --stats_text --variant_class --humdiv`
+`perl variant_effect_predictor.pl --input_file ../../../public_samples/merged_public_samples_monoallelic.vcf -o public_samples_vep_w_humdiv.txt --cache --port 3337 --stats_text --variant_class --humdiv`
 
 ### generate the column
 
