@@ -40,7 +40,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `ls human_ancestor_GRCh37_e59/*.fa | sort -V | while read file; do cat $file; done > human_ancestor_1000G.fa`
 
 ### get the alleles for the given coordinates
-`bedtools getfasta -fi human_ancestor_1000G.fa -bed public_samples_variant_coordinates.bed -tab -fo ancestor_alleles.fa`
+`bedtools getfasta -fi human_ancestor_1000G.fa -bed public_samples_variant_coordinates.bed -tab -fo AA1000G.fa`
 
 ### for me to do a sanity check, run both:
 `head -200 test3.fa | egrep -v '>' | tr -d '\n' `
@@ -48,7 +48,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `egrep -v '#' merged_public_samples.vcf | awk '{print }' | head -100| tr -d '\n'`
 
 ### generate the ancestor column of the file
-`egrep -v '>' ancestor_alleles.fa`
+`egrep -v '>' AA1000G.fa`
 
 
 # generate chimp column 7
