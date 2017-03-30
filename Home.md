@@ -1,6 +1,6 @@
 # Welcome to the WalserProject wiki!
 
-generate public samples files: columns 1-5, 14-
+# generate public samples files: columns 1-5, 14-
 
 ### all the info on the samples:
 http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
@@ -43,12 +43,12 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `bedtools getfasta -fi human_ancestor_1000G.fa -bed public_samples_variant_coordinates.bed -tab -fo AA1000G.fa`
 
 ### for me to do a sanity check, run both:
-`head -200 test3.fa | egrep -v '>' | tr -d '\n' `
+`head -200 AA1000G.fa | awk '{print $2}' `
 
-`egrep -v '#' merged_public_samples.vcf | awk '{print }' | head -100| tr -d '\n'`
+`egrep -v '#' merged_public_samples.vcf | awk '{print $4}' | head -100| tr -d '\n'`
 
 ### generate the ancestor column of the file
-`egrep -v '>' AA1000G.fa`
+
 
 
 # generate chimp column 7
