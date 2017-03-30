@@ -12,7 +12,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `tar -xvf vcfs.variants.public_samples.279samples.tar LP6005442-DNA_E10.annotated.nh2.variants.vcf.gz`
 
 ### filter the vcf files (bcftools needed)
-`cat ../public_sample_vcfs.list | while read l; do bcftools filter -e 'QUAL<20' -e 'FL = "N"' $l -o filtered_"$l" -O z; done`
+`cat ../public_sample_vcfs.list | while read l; do bcftools filter -e 'QUAL<20 || FL = "N" || FL = "0" || FL = "1" || FL = "2" || FL = "3" || FL = "4" || FL = "5" || FL = "6" || FL = "7" || FL = "8"' $l -o filtered_"$l" -O z; done`
 
 ### index the vcf files
 `cat ../public_sample_vcfs.list | while read l; do bcftools index filtered_"$l" -t; done`
@@ -21,13 +21,13 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `bcftools merge -m all filtered*.annotated.nh2.variants.vcf.gz -o merged_public_samples.vcf`
 
 ### remove the multiallelic records
-`awk '!match($5, /\,/) {print}' merged_public_samples.vcf > merged_public_samples_monoallelic.vcf`
+`awk '!match($5, /\,/) {print}' merged_public_samples.vcf > public_samples_biallelic.vcf`
 
 ### generate the first version the endfile: columns to be used from this file: chrom, pos, id, ref, alt, sample genotypes
-`bcftools query -f '%CHROM \t %POS \t %ID \t %REF \t %ALT \t GT:[ %GT] \t FL:[ %FL]\n' merged_public_samples_monoallelic.vcf > public_samples_cols_1-5_14.txt`
+`bcftools query -f '%CHROM \t %POS \t %ID \t %REF \t %ALT \t GT:[ %GT] \t FL:[ %FL]\n' public_samples_biallelic.vcf > public_samples_cols_1-5_14.txt`
 
 ### generate a bed file with coordinates of interest
-`egrep -v '#' merged_public_samples.vcf | awk '{print "chr"$1"\t"$2"\t"$2+1}' > public_samples_variant_coordinates.bed`
+`egrep -v '#' merged_public_samples_biallelic.vcf | awk '{print "chr"$1"\t"$2"\t"$2+1}' > public_samples_variant_coordinates.bed`
 
 # generate ancestor column 6
 
@@ -82,7 +82,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `wget 'https://github.com/Ensembl/ensembl-tools/archive/release/87.zip'`
 
 ### generate vep files with most severe
-`perl variant_effect_predictor.pl --input_file ../../../public_samples/merged_public_samples_monoallelic.vcf -o public_samples_vep_most_severe.txt --cache --port 3337 --stats_text --variant_class --most_severe`
+`perl variant_effect_predictor.pl -i ../../../public_samples/public_samples_biallelic.vcf -o public_samples_vep_most_severe.txt --cache --port 3337 --stats_text --variant_class --most_severe`
 
 ### generate the annot column of the file
 
@@ -103,7 +103,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `export PATH="$PATH:/usr/local/bin/bcftools:/usr/local/bin/bigWigToWig"`
 
 ### generate the scores:
-`perl variant_effect_predictor.pl -cache --port 3337 -i mpublic_samples/merged_public_samples_monoallelic.vcf -o public_samples_gerp.txt -custom All_hg19_RS.bw,GERP,bigwig`
+`perl variant_effect_predictor.pl -cache --port 3337 -i public_samples/public_samples_biallelic.vcf -o public_samples_gerp.txt -custom All_hg19_RS.bw,GERP,bigwig`
 
 ### use bedtools intersect to extract scores of the coordinates
 
@@ -116,31 +116,13 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 ### copy the script from the cadd website to a extractScoresVCF.py script, make it executable:
 
 ### generate the cadd scores for the given coordinates, dont forget to check if there are unknown scores:
-`cat merged_public_samples.vcf | python extractScoresVCF.py -p storage/whole_genome_SNVs.tsv.gz | gzip -c > cadd_scores.tsv.gz`
+`cat public_samples_biallelic.vcf | python extractScoresVCF.py -p storage/whole_genome_SNVs.tsv.gz | gzip -c > cadd_scores.tsv.gz`
 
 
 # generate polyphen column 11
 
-### which one of the polyphen do we want?
-
-HumDiv: 5564 deleterious + 7539 neutral mutations from the same set of 978 
-human proteins.
-
-HumVar: 22196 deleterious + 21119 neutral mutations in 9679 human proteins, no 
-restriction on deleterious and neutral mutations coming from same proteins.
-
-HumDiv is Mendelian disease variants vs. divergence from close mammalian 
-homologs of human proteins (>=95% sequence identity).
-
-HumVar is all human variants associated with some disease (except cancer 
-mutations) or loss of activity/function vs. common (minor allele frequency >1%)
-human polymorphism with no reported association with a disease of other 
-effect. 
-
 ### use vep to compute polyphen scores:
-`perl variant_effect_predictor.pl --input_file ../../../public_samples/merged_public_samples_monoallelic.vcf -o public_samples_vep_w_polyphen.txt --cache --port 3337 --stats_text --variant_class --polyphen b`
-
-`perl variant_effect_predictor.pl --input_file ../../../public_samples/merged_public_samples_monoallelic.vcf -o public_samples_vep_w_humdiv.txt --cache --port 3337 --stats_text --variant_class --humdiv`
+`perl variant_effect_predictor.pl -i ../../../public_samples/public_samples_biallelic.vcf -o public_samples_vep_w_polyphen.txt --cache --port 3337 --stats_text --variant_class --polyphen b`
 
 ### generate the column
 
@@ -160,7 +142,7 @@ effect.
 `./wigToBigWig chr1.phyloP46way.wigFix hg19.chrom.sizes chr1.phyloP46way.bw`
 
 ### generate the scores for phylop46
-`perl variant_effect_predictor.pl -cache --port 3337 -i ../../../merged_public_samples.vcf -o public_samples_phylop46.txt -custom chr1.phyloP46way.bw,phylop46,bigwig`
+`perl variant_effect_predictor.pl -cache --port 3337 -i ../../../public_samples_biallelic.vcf -o public_samples_phylop46.txt -custom chr1.phyloP46way.bw,phylop46,bigwig`
 
 ### convert to bedfile (use either the ucsc tool or bedops)
 ??
