@@ -1,6 +1,6 @@
 # Welcome to the WalserProject wiki!
 
-# generate public samples files: columns 1-5, 14-
+# generate public samples files: CHROM, POS, ID, REF, ALT, Genotypes, Derived Alleles
 
 ### all the info on the samples:
 http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
