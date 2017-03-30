@@ -29,7 +29,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 ### generate a bed file with coordinates of interest
 `egrep -v '#' merged_public_samples_biallelic.vcf | awk '{print "chr"$1"\t"$2"\t"$2+1}' > public_samples_variant_coordinates.bed`
 
-# generate ancestor column 6
+# generate the column AA1000G
 
 ### download the 1000 Genome ancestral files 
 `wget 'ftp://ftp.1000genomes.ebi.ac.uk/vol1/ftp/phase1/analysis_results/supporting/ancestral_alignments//human_ancestor_GRCh37_e59.tar.bz2'`
@@ -51,7 +51,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 
 
 
-# generate chimp column 7
+# generate the column CHIMP
 
 ### download chain file of panTro to hg19 
 `wget 'ftp://hgdownload.soe.ucsc.edu/goldenPath//hg19/liftOver/hg19ToPanTro4.over.chain.gz'`
@@ -76,7 +76,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `cat ../public_samples/public_samples_variant_coordinates.bed | while read l; do chimp=$(egrep "$l" chimp_alleles_on_human.bed | awk '{print $4}'); echo $l $chimp | tr ' ' '\t'; done > chimp_alleles.bed`
 
 
-# generate annot column 8
+# generate the column ANNOT
 
 ### download the variant effect predictor tool, install 
 `wget 'https://github.com/Ensembl/ensembl-tools/archive/release/87.zip'`
@@ -87,7 +87,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 ### generate the annot column of the file
 
 
-# generate gerp column 9
+# generate the column GERP
 
 ### download the gerp file
 `wget 'ftp://hgdownload.soe.ucsc.edu/gbdb/hg19/bbi/All_hg19_RS.bw'`
@@ -108,7 +108,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 ### use bedtools intersect to extract scores of the coordinates
 
 
-# generate c score column 10
+# generate the column C score
 
 ### download Cadd score data set for all SNVs for 1000G samples:
 `wget 'http://krishna.gs.washington.edu/download/CADD/v1.3/whole_genome_SNVs.tsv.gz.tbi'`
@@ -119,7 +119,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 `cat public_samples_biallelic.vcf | python extractScoresVCF.py -p storage/whole_genome_SNVs.tsv.gz | gzip -c > cadd_scores.tsv.gz`
 
 
-# generate polyphen column 11
+# generate the column PolyPhen
 
 ### use vep to compute polyphen scores:
 `perl variant_effect_predictor.pl -i ../../../public_samples/public_samples_biallelic.vcf -o public_samples_vep_w_polyphen.txt --cache --port 3337 --stats_text --variant_class --polyphen b`
@@ -127,7 +127,27 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 ### generate the column
 
 
-# generate polyphen column 12-13
+# generate the column PhyloP46
+
+### download the data for each chromosome:
+`wget 'http://hgdownload.cse.ucsc.edu/goldenPath/hg19/phyloP46way/vertebrate/chr1.phyloP46way.wigFix.gz'`
+
+### download the tool to generate a convert wig to bigwig file:
+`wget 'http://hgdownload.cse.ucsc.edu/admin/exe/linux.x86_64/wigToBigWig'`
+
+### get chromosome sizes
+`wget 'ftp://hgdownload.soe.ucsc.edu/goldenPath//hg19/bigZips/hg19.chrom.sizes'`
+
+### generate bigwig files
+`./wigToBigWig chr1.phyloP46way.wigFix hg19.chrom.sizes chr1.phyloP46way.bw`
+
+### generate the scores for phylop46
+`perl variant_effect_predictor.pl -cache --port 3337 -i ../../../public_samples_biallelic.vcf -o public_samples_phylop46.txt -custom chr1.phyloP46way.bw,phylop46,bigwig`
+
+### convert to bedfile (use either the ucsc tool or bedops)
+??
+
+# generate the column PhyloP100
 
 ### download the data for each chromosome:
 `wget 'http://hgdownload.cse.ucsc.edu/goldenPath/hg19/phyloP46way/vertebrate/chr1.phyloP46way.wigFix.gz'`
