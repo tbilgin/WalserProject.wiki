@@ -166,3 +166,8 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 
 ### convert to bedfile (use either the ucsc tool or bedops)
 ??
+
+
+# geenerate the end file
+
+`head public_samples_variant_coordinates_FL9.bed | while read l; do chr=$(echo $l | awk '{print }'); pos=$(echo $l | awk '{print }'); chrn=$(echo $chr | tr -d 'chr'); AA=$(egrep -e $chr':'$pos'-' ../AA1000G_files/AA1000G.fa); chimp=$(egrep "$l" ../chimp_files/chimp_alleles_on_human.bed); vep=$(grep $chrn:$pos ../ensembl-tools-release-87/scripts/variant_effect_predictor/public_samples_vep_most_severe.txt); grep $chrn:$pos ../ensembl-tools-release-87/scripts/variant_effect_predictor/public_samples_vep_w_polyphen.txt | cut -f 1; done`
