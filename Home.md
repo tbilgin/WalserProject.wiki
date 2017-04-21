@@ -164,10 +164,29 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 ### generate the scores for phylop46
 `perl variant_effect_predictor.pl -cache --port 3337 -i ../../../public_samples_biallelic.vcf -o public_samples_phylop46.txt -custom chr1.phyloP46way.bw,phylop46,bigwig`
 
-### convert to bedfile (use either the ucsc tool or bedops)
-??
 
 
-# geenerate the end file
-
-`head public_samples_variant_coordinates_FL9.bed | while read l; do chr=$(echo $l | awk '{print }'); pos=$(echo $l | awk '{print }'); chrn=$(echo $chr | tr -d 'chr'); AA=$(egrep -e $chr':'$pos'-' ../AA1000G_files/AA1000G.fa); chimp=$(egrep "$l" ../chimp_files/chimp_alleles_on_human.bed); vep=$(grep $chrn:$pos ../ensembl-tools-release-87/scripts/variant_effect_predictor/public_samples_vep_most_severe.txt); grep $chrn:$pos ../ensembl-tools-release-87/scripts/variant_effect_predictor/public_samples_vep_w_polyphen.txt | cut -f 1; done`
+### generate the end file: there are still some issues to fix. And I will comment each line soon.
+head -100 small_set_of_coordinates.txt | 
+	while read l; 
+			do  chr=$(echo $l | awk '{print $1}'); 
+				pos=$(echo $l | awk '{print $2}'); 
+				chrn=$(echo $chr | tr -d 'chr'); 
+				snp_id=$(awk -v "chrn=$chrn" -v "pos=$pos" '{if ($1==chrn && $2==pos) print $3}' public_samples_FL9.vcf);
+				ref=$(awk -v "chrn=$chrn" -v "pos=$pos" '{if ($1==chrn && $2==pos) print $4}' public_samples_FL9.vcf);
+				alt=$(awk -v "chrn=$chrn" -v "pos=$pos" '{if ($1==chrn && $2==pos) print $5}' public_samples_FL9.vcf);
+				AA=$(egrep -e $chr':'$pos'-' ../AA1000G_files/AA1000G.fa | cut -f 2);
+				chimp=$(awk -v "chr=$chr" -v "pos=$pos" '{if ($1==chr && $2==pos) print $4}' ../chimp_files/chimp_alleles_on_human.bed);
+				vep=$(grep $chrn:$pos ../ensembl-tools-release-87/scripts/variant_effect_predictor/public_samples_vep_most_severe.txt | cut -f 7 | sort | uniq | tr '\n' ';'); 
+				gerp=$(grep $chrn:$pos ../ensembl-tools-release-87/scripts/variant_effect_predictor/public_samples_gerp.txt | cut -d ';' -f 2 | grep GERP | sort | uniq | sed -e 's/GERP=//g' | tr '\n' ';'); 
+				cadd=$(echo $l | awk -v "chrn=$chrn" -v "pos=$pos" '{if ($1==chrn && $2==pos) print $6}' ../cadd_scores.tsv);
+				polyphen=$(grep $chrn:$pos ../ensembl-tools-release-87/scripts/variant_effect_predictor/public_samples_vep_w_polyphen.txt | grep -o '('0.*')' | tr -d ')' | tr -d '(' | head | sort | uniq | tr '\n' ';'); 
+				phylop46=$(grep $chrn:$pos ../ensembl-tools-release-87/scripts/variant_effect_predictor/public_samples_phylop46.txt | grep -o 'phylop46=*.*;' | cut -d '=' -f 2 | cut -d ';' -f 1 | sort | uniq | tr '\n' ';');
+				phylop100=$(grep $chrn:$pos ../ensembl-tools-release-87/scripts/variant_effect_predictor/public_samples_phylop100.txt | grep -o 'phylop100=*.*;' | cut -d '=' -f 2 | cut -d ';' -f 1 | sort | uniq | tr '\n' ';');
+				gt=$(awk -v "chrn=$chrn" -v "pos=$pos" '{if ($1==chrn && $2==pos) print}' public_samples_cols_1-5_14.txt | cut -d ' ' -f 12-86 | tr ' ' '\n' | tr '/' '\t' | tr '.' '3' | awk '{print $1+$2}' | tr '6' '.' | tr '\n' ';');
+				gt_AA=$(awk -v "chrn=$chrn" -v "pos=$pos" '{if ($1==chrn && $2==pos) print}' public_samples_cols_1-5_14.txt | cut -d ' ' -f 12-86 | sed -e "s/0/$ref/g" | sed -e "s/1/$alt/g" | sed -e "s/$AA/0/gI" | sed -e "s/[A-Z]/1/g" | tr ' ' '\n' | tr '/' '\t' | tr '.' '3' | awk '{print $1+$2}' | tr '6' '.' | tr '\n' ';');
+				gt_chimp=$(awk -v "chrn=$chrn" -v "pos=$pos" '{if ($1==chrn && $2==pos) print}' public_samples_cols_1-5_14.txt | cut -d ' ' -f 12-86 | sed -e "s/0/$ref/g" | sed -e "s/1/$alt/g" | sed -e "s/$chimp/0/gI" | sed -e "s/[A-Z]/1/g" | tr ' ' '\n' | tr '/' '\t' | tr '.' '3' | awk '{print $1+$2}' | tr '6' '.' | tr '\n' ';');
+				gt_both=$(awk -v "chrn=$chrn" -v "pos=$pos" '{if ($1==chrn && $2==pos) print}' public_samples_cols_1-5_14.txt | cut -d ' ' -f 12-86 | sed -e "s/0/$ref/g" | sed -e "s/1/$alt/g" | sed -e "s/$chimp/0/gI" | sed -e "s/$AA/0/gI" | sed -e "s/[A-Z]/1/g" | tr ' ' '\n' | tr '/' '\t' | tr '.' '3' | awk '{print $1+$2}' | tr '6' '.' | tr '\n' ';');
+				FT=$(awk -v "chrn=$chrn" -v "pos=$pos" '{if ($1==chrn && $2==pos) print}' public_samples_cols_1-5_14.txt | cut -d ' ' -f 89-163);
+				
+		echo -e $chr"\t"$pos"\t"$snp_id"\t"$ref"\t"$alt"\t"$AA"\t"$chimp"\t"$vep"\t"$gerp"\t"$cadd"\t"$polyphen"\t"$phylop46"\t"$pyhlop100"\t"$gt"\t"$gt_AA"\t"$gt_chimp"\t"$FT;done > end_file.txt
