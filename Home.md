@@ -211,3 +211,5 @@ head -100 small_set_of_coordinates.txt |
 
 				
 		echo -e $chr"\t"$pos"\t"$snp_id"\t"$ref"\t"$alt"\t"$AA"\t"$chimp"\t"$vep"\t"$gerp"\t"$cadd"\t"$polyphen"\t"$phylop46"\t"$pyhlop100"\t"$gt"\t"$gt_AA"\t"$gt_chimp"\t"$gt_both;done > end_file.txt
+
+               done
