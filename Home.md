@@ -166,7 +166,7 @@ http://reichdata.hms.harvard.edu/pub/datasets/sgdp/
 
 
 
-### generate the end file: there are still some issues to fix. And I will comment each line soon.
+### generate the end file: there are still some issues to fix on the format of the output. Also I will comment on each line soon.
 head -100 small_set_of_coordinates.txt | 
 	while read l; 
 			do  chr=$(echo $l | awk '{print $1}'); 
@@ -189,4 +189,4 @@ head -100 small_set_of_coordinates.txt |
 				gt_both=$(awk -v "chrn=$chrn" -v "pos=$pos" '{if ($1==chrn && $2==pos) print}' public_samples_cols_1-5_14.txt | cut -d ' ' -f 12-86 | sed -e "s/0/$ref/g" | sed -e "s/1/$alt/g" | sed -e "s/$chimp/0/gI" | sed -e "s/$AA/0/gI" | sed -e "s/[A-Z]/1/g" | tr ' ' '\n' | tr '/' '\t' | tr '.' '3' | awk '{print $1+$2}' | tr '6' '.' | tr '\n' ';');
 				FT=$(awk -v "chrn=$chrn" -v "pos=$pos" '{if ($1==chrn && $2==pos) print}' public_samples_cols_1-5_14.txt | cut -d ' ' -f 89-163);
 				
-		echo -e $chr"\t"$pos"\t"$snp_id"\t"$ref"\t"$alt"\t"$AA"\t"$chimp"\t"$vep"\t"$gerp"\t"$cadd"\t"$polyphen"\t"$phylop46"\t"$pyhlop100"\t"$gt"\t"$gt_AA"\t"$gt_chimp"\t"$FT;done > end_file.txt
+		echo -e $chr"\t"$pos"\t"$snp_id"\t"$ref"\t"$alt"\t"$AA"\t"$chimp"\t"$vep"\t"$gerp"\t"$cadd"\t"$polyphen"\t"$phylop46"\t"$pyhlop100"\t"$gt"\t"$gt_AA"\t"$gt_chimp"\t"$gt_both;done > end_file.txt
